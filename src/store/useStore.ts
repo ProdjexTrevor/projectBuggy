@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { AtBat, Game, Player, Sport, Team } from "@/lib/types";
+import type { AtBat, Game, Pitch, PitchSession, Player, Sport, Team } from "@/lib/types";
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
@@ -10,7 +10,9 @@ interface State {
   players: Record<string, Player>;
   games: Record<string, Game>;
   atBats: Record<string, AtBat>;
-  settings: { autoAnnounce: boolean };
+  pitchSessions: Record<string, PitchSession>;
+  pitches: Record<string, Pitch>;
+  settings: { autoAnnounce: boolean; callPitchesAloud: boolean };
 
   addTeam: (t: { name: string; sport: Sport; isMine: boolean }) => string;
   updateTeam: (id: string, patch: Partial<Team>) => void;
@@ -30,6 +32,12 @@ interface State {
   updateAtBat: (id: string, patch: Partial<AtBat>) => void;
   deleteAtBat: (id: string) => void;
 
+  createPitchSession: (s: Omit<PitchSession, "id" | "createdAt">) => string;
+  updatePitchSession: (id: string, patch: Partial<PitchSession>) => void;
+  deletePitchSession: (id: string) => void;
+  logPitch: (p: Omit<Pitch, "id" | "createdAt">) => string;
+  deletePitch: (id: string) => void;
+
   setSetting: <K extends keyof State["settings"]>(k: K, v: State["settings"][K]) => void;
 }
 
@@ -40,7 +48,9 @@ export const useStore = create<State>()(
       players: {},
       games: {},
       atBats: {},
-      settings: { autoAnnounce: true },
+      pitchSessions: {},
+      pitches: {},
+      settings: { autoAnnounce: true, callPitchesAloud: true },
 
       addTeam: (t) => {
         const id = uid();
@@ -106,12 +116,42 @@ export const useStore = create<State>()(
           return { atBats };
         }),
 
+      createPitchSession: (ps) => {
+        const id = uid();
+        set((s) => ({ pitchSessions: { ...s.pitchSessions, [id]: { ...ps, id, createdAt: Date.now() } } }));
+        return id;
+      },
+      updatePitchSession: (id, patch) =>
+        set((s) => ({ pitchSessions: { ...s.pitchSessions, [id]: { ...s.pitchSessions[id], ...patch } } })),
+      deletePitchSession: (id) =>
+        set((s) => {
+          const pitchSessions = { ...s.pitchSessions };
+          delete pitchSessions[id];
+          const pitches = Object.fromEntries(Object.entries(s.pitches).filter(([, p]) => p.sessionId !== id));
+          return { pitchSessions, pitches };
+        }),
+      logPitch: (p) => {
+        const id = uid();
+        set((s) => ({ pitches: { ...s.pitches, [id]: { ...p, id, createdAt: Date.now() } } }));
+        return id;
+      },
+      deletePitch: (id) =>
+        set((s) => {
+          const pitches = { ...s.pitches };
+          delete pitches[id];
+          return { pitches };
+        }),
+
       setSetting: (k, v) => set((s) => ({ settings: { ...s.settings, [k]: v } })),
     }),
     {
       name: "swingscout-v1",
       storage: createJSONStorage(() => AsyncStorage),
       version: 1,
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<State>;
+        return { ...current, ...p, settings: { ...current.settings, ...(p.settings ?? {}) } };
+      },
     }
   )
 );
@@ -120,5 +160,12 @@ export const useStore = create<State>()(
 export function atBatsFor(atBats: Record<string, AtBat>, playerId: string) {
   return Object.values(atBats)
     .filter((a) => a.playerId === playerId)
+    .sort((a, b) => a.createdAt - b.createdAt);
+}
+
+/** pitches for one session, in the order thrown */
+export function pitchesFor(pitches: Record<string, Pitch>, sessionId: string) {
+  return Object.values(pitches)
+    .filter((p) => p.sessionId === sessionId)
     .sort((a, b) => a.createdAt - b.createdAt);
 }

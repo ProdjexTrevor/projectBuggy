@@ -11,6 +11,8 @@ export default function Home() {
   const players = useStore((s) => s.players);
   const games = useStore((s) => s.games);
   const atBats = useStore((s) => s.atBats);
+  const pitchSessions = useStore((s) => s.pitchSessions);
+  const pitches = useStore((s) => s.pitches);
   const g = useGlasses();
 
   const teamList = useMemo(
@@ -20,6 +22,10 @@ export default function Home() {
   const gameList = useMemo(() => Object.values(games).sort((a, b) => b.date - a.date), [games]);
   const live = gameList.filter((x) => !x.isFinal);
   const past = gameList.filter((x) => x.isFinal).slice(0, 10);
+  const sessions = useMemo(
+    () => Object.values(pitchSessions).sort((a, b) => b.createdAt - a.createdAt).slice(0, 8),
+    [pitchSessions]
+  );
 
   const glassesText =
     g.registrationState !== "registered"
@@ -44,6 +50,7 @@ export default function Home() {
         big
         onPress={() => router.push(teamList.length ? "/game/new" : "/teams/new")}
       />
+      <Button title="🎯 Pitch session (balls & strikes)" variant="ghost" big onPress={() => router.push("/pitch/new")} />
       {teamList.length === 0 ? (
         <Text style={styles.hint}>Add a team and its players first — then build a lineup and start tracking.</Text>
       ) : null}
@@ -88,6 +95,25 @@ export default function Home() {
           })
         )}
       </View>
+
+      {sessions.length ? (
+        <View>
+          <Label>Pitch sessions</Label>
+          {sessions.map((ps) => {
+            const list = Object.values(pitches).filter((p) => p.sessionId === ps.id);
+            const k = list.filter((p) => p.call === "strike").length;
+            return (
+              <GameRow
+                key={ps.id}
+                title={`${ps.pitcherName} · ${list.length}/${ps.target} pitches`}
+                sub={`${list.length ? Math.round((k / list.length) * 100) : 0}% strikes · ${new Date(ps.createdAt).toLocaleDateString()}`}
+                live={!ps.completedAt && list.length < ps.target}
+                onPress={() => router.push({ pathname: "/pitch/[id]", params: { id: ps.id } })}
+              />
+            );
+          })}
+        </View>
+      ) : null}
 
       {past.length ? (
         <View>

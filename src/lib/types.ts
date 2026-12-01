@@ -89,3 +89,45 @@ export interface AtBat {
   photos: string[];
   createdAt: number;
 }
+
+// ---------- Pitch sessions ----------
+
+export type PitchType = string; // short code, e.g. "FB", "CB", "DR"
+export type Call = "strike" | "ball";
+
+export interface ZoneBox {
+  /** inches above the ground */
+  bottom: number;
+  top: number;
+}
+
+export interface PitchSession {
+  id: string;
+  sport: Sport;
+  /** roster player, if picked */
+  pitcherId?: string;
+  /** free-text name when not on a roster */
+  pitcherName: string;
+  /** 10, 20 or 30 */
+  target: number;
+  zone: ZoneBox;
+  trackUmpire: boolean;
+  createdAt: number;
+  completedAt?: number;
+}
+
+export interface Pitch {
+  id: string;
+  sessionId: string;
+  /** inches from the center of the plate, catcher's view (+ = 1st base side) */
+  x: number;
+  /** inches above the ground */
+  y: number;
+  type: PitchType;
+  /** what the rulebook zone says */
+  call: Call;
+  /** what the umpire called, when tracked */
+  umpCall?: Call;
+  photo?: string;
+  createdAt: number;
+}

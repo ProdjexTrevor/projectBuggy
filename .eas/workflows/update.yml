@@ -1,0 +1,13 @@
+name: Publish update to phones
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  publish_update:
+    name: Publish over-the-air update
+    type: update
+    params:
+      channel: production
+      platform: ios
+      message: Update from GitHub main

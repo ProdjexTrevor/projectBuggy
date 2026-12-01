@@ -24,6 +24,8 @@ export default function RootLayout() {
         <Stack.Screen name="game/new" options={{ title: "New game", presentation: "modal" }} />
         <Stack.Screen name="game/[id]/index" options={{ title: "Game" }} />
         <Stack.Screen name="game/[id]/lineup" options={{ title: "Lineup", presentation: "modal" }} />
+        <Stack.Screen name="pitch/new" options={{ title: "Pitch session", presentation: "modal" }} />
+        <Stack.Screen name="pitch/[id]" options={{ title: "Pitch session" }} />
       </Stack>
     </GlassesProvider>
   );
