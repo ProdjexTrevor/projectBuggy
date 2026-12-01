@@ -53,6 +53,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "grindadmin",
+    "extra": {
+      "eas": {
+        "projectId": "d37668b1-d82b-4868-9577-eea7d57c4bbd"
+      }
     }
   }
 }
