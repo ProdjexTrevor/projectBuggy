@@ -20,7 +20,8 @@
           "_bonjour._tcp"
         ],
         "NSCameraUsageDescription": "SwingScout can use your phone camera to simulate the glasses while testing."
-      }
+      },
+      "appleTeamId": "68VU4WHXAB"
     },
     "android": {
       "package": "com.prodjextrevor.swingscout",
@@ -45,8 +46,6 @@
         "expo-meta-wearables-dat",
         {
           "urlScheme": "swingscout",
-          "metaAppId": "0",
-          "clientToken": "",
           "bluetoothUsageDescription": "SwingScout connects to your Meta glasses over Bluetooth to record at-bats."
         }
       ]
