@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "SwingScout",
+    "slug": "swing-scout",
+    "scheme": "swingscout",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "com.prodjextrevor.swingscout",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": [
+          "bluetooth-central"
+        ],
+        "NSLocalNetworkUsageDescription": "SwingScout streams video from your Meta glasses over Wi-Fi.",
+        "NSBonjourServices": [
+          "_bonjour._tcp"
+        ],
+        "NSCameraUsageDescription": "SwingScout can use your phone camera to simulate the glasses while testing."
+      }
+    },
+    "android": {
+      "package": "com.prodjextrevor.swingscout",
+      "adaptiveIcon": {
+        "backgroundColor": "#0E1512",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "17.0"
+          }
+        }
+      ],
+      [
+        "expo-meta-wearables-dat",
+        {
+          "urlScheme": "swingscout",
+          "metaAppId": "0",
+          "clientToken": "",
+          "bluetoothUsageDescription": "SwingScout connects to your Meta glasses over Bluetooth to record at-bats."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
